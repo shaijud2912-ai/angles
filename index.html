@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הרפתקת הזוויות</title>
+    <style>
+        @media print {
+            body { margin: 0; padding: 10mm; }
+            .page-break { page-break-before: always; }
+            @page { size: A4; margin: 10mm; }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', 'Segoe UI', sans-serif;
+            direction: rtl;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .page {
+            max-width: 210mm;
+            margin: 0 auto 20px;
+            background: white;
+            padding: 15mm;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .student-info {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 10px;
+            border-right: 5px solid #667eea;
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .student-info .field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .student-info label {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .student-info input {
+            flex: 1;
+            border: none;
+            border-bottom: 2px dotted #667eea;
+            padding: 5px;
+            font-size: 16px;
+            background: transparent;
+        }
+
+        .objective-box {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .objective-box h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .angle-types {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .angle-type {
+            background: rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .section {
+            background: #ffffff;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(102, 126, 234, 0.2);
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-number {
+            background: white;
+            color: #667eea;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .tool-description {
+            background: #fff3cd;
+            border-right: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tool-parts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .tool-part {
+            background: white;
+            border: 2px solid #ffc107;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .tool-part .icon {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .task-box {
+            background: #e8f4f8;
+            border-right: 5px solid #00bcd4;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-box h3 {
+            color: #00838f;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-right: 3px solid #00bcd4;
+        }
+
+        .step-label {
+            background: #00bcd4;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 12px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid #ddd;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .drawing-box {
+            background: white;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            min-height: 120px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .input-line {
+            border: none;
+            border-bottom: 2px dotted #667eea;
+            width: 100%;
+            padding: 8px 5px;
+            font-size: 16px;
+            margin: 10px 0;
+            background: transparent;
+        }
+
+        .info-box {
+            background: #e8f5e9;
+            border-right: 5px solid #4caf50;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .info-box h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .game-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        .game-table td {
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .game-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .hunt-box {
+            background: #fff3e0;
+            border: 3px solid #ff9800;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 12px 0;
+        }
+
+        .hunt-box h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .challenge-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .challenge-box h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reflection-section {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+        }
+
+        .reflection-section h2 {
+            color: white;
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .reflection-card {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .emoji-scale {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .emoji-option {
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+
+        .emoji-option:hover {
+            transform: scale(1.1);
+            background: #f0f0f0;
+        }
+
+        .emoji-option .emoji {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .emoji-option label {
+            font-size: 12px;
+            display: block;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .footer h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .signature-line {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            gap: 20px;
+        }
+
+        .signature-field {
+            flex: 1;
+            text-align: center;
+        }
+
+        .signature-field label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .signature-field .line {
+            border-bottom: 2px solid white;
+            padding: 10px;
+        }
+
+        @media print {
+            body { 
+                background: white;
+                padding: 0;
+            }
+            .page {
+                box-shadow: none;
+                border-radius: 0;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- כותרת ראשית -->
+        <div class="header">
+            <h1>?? הרפתקת הזוויות עם "זוויתן הפלא" ??</h1>
+            <p style="font-size: 18px;">חוקרים את עולם הזוויות בכיף!</p>
+        </div>
+
+        <!-- פרטי התלמיד -->
+        <div class="student-info">
+            <div class="field">
+                <label>?? שם החוקר/ת:</label>
+                <input type="text" />
+            </div>
+            <div class="field">
+                <label>?? תאריך:</label>
+                <input type="text" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+                <label>?? עבדתי:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="alone" />
+                        <label for="alone">לבד</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="pair" />
+                        <label for="pair">בחברותא</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- מטרת השיעור -->
+        <div class="objective-box">
+            <h2>?? מה נלמד היום?</h2>
+            <p style="font-size: 18px;">היום נלמד על <strong>שלושה סוגי זוויות</strong>:</p>
+            <div class="angle-types">
+                <div class="angle-type">
+                    <div style="font-size: 30px;">?</div>
+                    <strong>זווית חדה</strong>
+                    <div style="font-size: 14px;">קטנה וחדה</div>
+                </div>
+                <div class="angle-type">
+                    <div style="font-size: 30px;">?</div>
+                    <strong>זווית ישרה</strong>
+                    <div style="font-size: 14px;">כמו פינת דף</div>
+                </div>
+                <div class="angle-type">
+                    <div style="font-size: 30px;">?</div>
+                    <strong>זווית קהה</strong>
+                    <div style="font-size: 14px;">פתוחה ורחבה</div>
+                </div>
+            </div>
+            <p style="font-size: 16px; margin-top: 15px;">נשתמש בכלי מיוחד שיעזור לנו לגלות את הסוד! ??</p>
+        </div>
+
+        <!-- שלב 1 -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-number">1</span>
+                <span>מכירים את "זוויתן הפלא" ??</span>
+            </div>
+
+            <div class="tool-description">
+                <h3 style="margin-bottom: 15px; color: #856404;">איך הכלי נראה?</h3>
+                <div class="tool-parts">
+                    <div class="tool-part">
+                        <div class="icon">??</div>
+                        <strong>שתי זרועות אדומות</strong>
+                        <div style="font-size: 13px; margin-top: 5px;">זו שלמעלה זזה, זו שלמטה קבועה</div>
+                    </div>
+                    <div class="tool-part">
+                        <div class="icon">??</div>
+                        <strong>גלגל כתום</strong>
+                        <div style="font-size: 13px; margin-top: 5px;">עוזר לנו לסובב</div>
+                    </div>
+                    <div class="tool-part">
+                        <div class="icon">?</div>
+                        <strong>חלונות קטנים</strong>
+                        <div style="font-size: 13px; margin-top: 5px;">כאן מתגלים שמות הזוויות!</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="task-box">
+                <h3>?? ניסוי ראשון</h3>
+                <div class="step">
+                    <strong>סובבו את הזרוע שזזה - מה קורה?</strong>
+                    <div class="checkbox-group" style="margin-top: 10px;">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="open" />
+                            <label for="open">החלונות נפתחים</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="words" />
+                            <label for="words">רואים מילים</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="change" />
+                            <label for="change">המילים משתנות</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- שלב 2 -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-number">2</span>
+                <span>מגלים את הזווית הישרה ??</span>
+            </div>
+
+            <div class="info-box">
+                <h4>?? מה זאת זווית ישרה?</h4>
+                <p>זווית שנראית <strong>בדיוק כמו פינת הדף</strong> או כמו <strong>האות ר באנגלית (L)</strong></p>
+            </div>
+
+            <div class="task-box">
+                <h3>? משימת הפינה המושלמת</h3>
+                
+                <div class="step">
+                    <span class="step-label">צעד 1: נחשו</span>
+                    <p>לפני שאתם מסובבים - מה לדעתכם יופיע בחלון?</p>
+                    <input type="text" class="input-line" placeholder="?? אני חושב/ת שיהיה כתוב..." />
+                </div>
+
+                <div class="step">
+                    <span class="step-label">צעד 2: עשו</span>
+                    <p>סובבו את הזרוע עד שהכלי ייראה כמו פינת השולחן</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-label">צעד 3: בדקו</span>
+                    <p>הציצו בחלון!</p>
+                    <input type="text" class="input-line" placeholder="? מה כתוב?" />
+                    <div class="checkbox-group" style="margin-top: 10px;">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="correct1" />
+                            <label for="correct1">ניחשתי נכון!</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="surprise1" />
+                            <label for="surprise1">הפתעה - זה משהו אחר</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <span class="step-label">צעד 4: ציירו</span>
+                    <div class="drawing-box">
+                        ציירו כאן את הזווית הישרה שיצרתם ??
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>?? למה זה חשוב?</h4>
+                <p>הזווית הישרה עוזרת לנו <strong>להשוות</strong> - כך נדע אם זוויות אחרות קטנות או גדולות ממנה!</p>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- שלב 3 -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-number">3</span>
+                <span>מגלים את הזווית החדה ??</span>
+            </div>
+
+            <div class="info-box">
+                <h4>?? מה זאת זווית חדה?</h4>
+                <p>זווית <strong>קטנה מפינת הדף</strong> - היא נראית חדה וחודרת כמו ראש חץ ?</p>
+            </div>
+
+            <div class="task-box">
+                <h3>?? משימת הסגירה</h3>
+                
+                <div class="step">
+                    <span class="step-label">לפני שאתם עושים</span>
+                    <p>מה לדעתכם יופיע בחלון?</p>
+                    <input type="text" class="input-line" placeholder="?? אני חושב/ת ש..." />
+                </div>
+
+                <div class="step">
+                    <span class="step-label">עכשיו עשו</span>
+                    <p>סגרו את הזרועות כך שהזווית תהיה <strong>קטנה יותר מאות L</strong></p>
+                </div>
+
+                <div class="step">
+                    <span class="step-label">בדקו בחלון</span>
+                    <input type="text" class="input-line" placeholder="? מה כתוב בחלון?" />
+                </div>
+            </div>
+
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-top: 15px;">
+                <h4 style="color: #0277bd; margin-bottom: 10px;">?? צייר וחשוב</h4>
+                <div class="drawing-box">
+                    ציירו כאן את הזווית החדה שיצרתם ??
+                </div>
+                <div style="margin-top: 15px;">
+                    <strong>למה לדעתכם קוראים לה "חדה"?</strong>
+                    <div style="font-size: 14px; color: #666; margin: 5px 0;">(רמז: חשבו על דברים חדים שאתם מכירים)</div>
+                    <textarea class="input-line" style="min-height: 60px; border: 2px dashed #667eea; border-radius: 8px; padding: 10px;"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- שלב 4 -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-number">4</span>
+                <span>מגלים את הזווית הקהה ??</span>
+            </div>
+
+            <div class="info-box">
+                <h4>?? מה זאת זווית קהה?</h4>
+                <p>זווית <strong>גדולה מפינת הדף</strong> - היא פתוחה ורחבה</p>
+            </div>
+
+            <div class="task-box">
+                <h3>?? משימת הפתיחה</h3>
+                
+                <div class="step">
+                    <span class="step-label">לפני שאתם עושים</span>
+                    <p>מה לדעתכם יופיע בחלון?</p>
+                    <input type="text" class="input-line" placeholder="?? אני חושב/ת ש..." />
+                </div>
+
+                <div class="step">
+                    <span class="step-label">עכשיו עשו</span>
+                    <p>פתחו את הזרועות רחוק כך שהזווית תהיה <strong>גדולה יותר מאות L</strong></p>
+                </div>
+
+                <div class="step">
+                    <span class="step-label">בדקו בחלון</span>
+                    <input type="text" class="input-line" placeholder="? מה כתוב בחלון?" />
+                </div>
+            </div>
+
+            <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-top: 15px;">
+                <h4 style="color: #0277bd; margin-bottom: 10px;">?? צייר וחשוב</h4>
+                <div class="drawing-box">
+                    ציירו כאן את הזווית הקהה שיצרתם ??
+                </div>
+                <div style="margin-top: 15px;">
+                    <strong>למה לדעתכם קוראים לה "קהה"?</strong>
+                    <div style="font-size: 14px; color: #666; margin: 5px 0;">(רמז: מה ההפך של חד?)</div>
+                    <textarea class="input-line" style="min-height: 60px; border: 2px dashed #667eea; border-radius: 8px; padding: 10px;"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- שלב 5 -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-number">5</span>
+                <span>משחק הניחושים ??</span>
+            </div>
+
+            <div class="info-box">
+                <h4>?? חוקי המשחק (עבודה בחברותא)</h4>
+                <ol style="margin-right: 20px; line-height: 2;">
+                    <li><strong>ילד/ה א':</strong> יוצר/ת זווית ומכסה את החלון ביד ??</li>
+                    <li><strong>ילד/ה ב':</strong> מסתכל/ת על הזרועות ומנחש/ת - איזו זווית זו?</li>
+                    <li>מסירים את היד ובודקים מה כתוב!</li>
+                    <li>מחליפים תפקידים</li>
+                </ol>
+            </div>
+
+            <h3 style="text-align: center; color: #667eea; margin: 20px 0;">?? טבלת הניקוד</h3>
+            <table class="game-table">
+                <thead>
+                    <tr>
+                        <th>תור</th>
+                        <th>הזווית שיצרתי (ציור)</th>
+                        <th>הניחוש שלי</th>
+                        <th>האם צדקתי?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1</strong></td>
+                        <td style="min-height: 80px;"></td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label><input type="checkbox" /> חדה</label>
+                                <label><input type="checkbox" /> ישרה</label>
+                                <label><input type="checkbox" /> קהה</label>
+                            </div>
+                        </td>
+                        <td>
+                            <label><input type="checkbox" /> כן</label>
+                            <label><input type="checkbox" /> לא</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>2</strong></td>
+                        <td style="min-height: 80px;"></td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label><input type="checkbox" /> חדה</label>
+                                <label><input type="checkbox" /> ישרה</label>
+                                <label><input type="checkbox" /> קהה</label>
+                            </div>
+                        </td>
+                        <td>
+                            <label><input type="checkbox" /> כן</label>
+                            <label><input type="checkbox" /> לא</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>3</strong></td>
+                        <td style="min-height: 80px;"></td>
+                        <td>
+                            <div style="display: flex; flex-direction: column; gap: 5px;">
+                                <label><input type="checkbox" /> חדה</label>
+                                <label><input type="checkbox" /> ישרה</label>
+                                <label><input type="checkbox" /> קהה</label>
+                            </div>
+                        </td>
+                        <td>
+                            <label><input type="checkbox" /> כן</label>
+                            <label><input type="checkbox" /> לא</label>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="background: #fff9c4; padding: 15px; border-radius: 10px; margin-top: 15px; text-align: center;">
+                <strong style="font-size: 18px;">כמה פעמים ניחשתי נכון?</strong>
+                <input type="text" style="width: 100px; text-align: center; font-size: 24px; border: 2px solid #fbc02d; border-radius: 5px; padding: 10px; margin: 10px;" />
+                <strong style="font-size: 18px;">מתוך 3</strong>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- שלב 6 -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-number">6</span>
+                <span>ציד זוויות בכיתה ???</span>
+            </div>
+
+            <p style="font-size: 18px; margin-bottom: 20px; text-align: center;">חפשו דוגמאות אמיתיות בכיתה:</p>
+
+            <div class="hunt-box">
+                <h4>? זווית חדה</h4>
+                <p style="font-size: 14px; color: #666; margin-bottom: 8px;">(לדוגמה: ראש עיפרון, קצה משולש)</p>
+                <input type="text" class="input-line" placeholder="מצאתי דוגמה..." />
+            </div>
+
+            <div class="hunt-box">
+                <h4>? זווית ישרה</h4>
+                <p style="font-size: 14px; color: #666; margin-bottom: 8px;">(לדוגמה: פינת הדף, פינת השולחן)</p>
+                <input type="text" class="input-line" placeholder="מצאתי דוגמה..." />
+            </div>
+
+            <div class="hunt-box">
+                <h4>? זווית קהה</h4>
+                <p style="font-size: 14px; color: #666; margin-bottom: 8px;">(לדוגמה: ספר פתוח, מניפה פתוחה)</p>
+                <input type="text" class="input-line" placeholder="מצאתי דוגמה..." />
+            </div>
+        </div>
+
+        <!-- אתגר -->
+        <div class="challenge-box">
+            <h3>?? אתגר למי שמסיים מוקדם!</h3>
+            <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px; backdrop-filter: blur(10px);">
+                <strong>הניסוי הגדול:</strong>
+                <ol style="margin-right: 20px; margin-top: 10px; line-height: 2;">
+                    <li>צרו זווית חדה ? ציירו אותה</li>
+                    <li>סובבו <strong>קצת</strong> את הזרוע ? עדיין חדה?</li>
+                    <li>סובבו עד שהיא הופכת לישרה ? ציירו</li>
+                    <li>המשיכו לסובב ? מתי היא קהה?</li>
+                </ol>
+                <div style="margin-top: 15px;">
+                    <strong>מה גיליתם?</strong>
+                    <textarea class="input-line" style="min-height: 80px; border: 2px solid white; border-radius: 8px; padding: 10px; background: rgba(255,255,255,0.9);"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
+        <!-- רפלקציה -->
+        <div class="reflection-section">
+            <h2>?? חושבים על מה שלמדנו</h2>
+
+            <div class="reflection-card">
+                <h3 style="color: #667eea; margin-bottom: 15px;">איך "זוויתן הפלא" עזר לי היום?</h3>
+                <p style="margin-bottom: 10px;"><strong>החלון שנפתח עזר לי כי:</strong></p>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="think" />
+                        <label for="think">הייתי צריך/ה לחשוב לפני שראיתי את התשובה</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="check" />
+                        <label for="check">יכולתי לבדוק בעצמי אם צדקתי</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="see" />
+                        <label for="see">ראיתי את ההבדלים בין הזוויות</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="fun" />
+                        <label for="fun">למדתי בכיף ובידיים!</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reflection-card">
+                <h3 style="color: #667eea; margin-bottom: 10px;">הדבר הכי מגניב שגיליתי היום:</h3>
+                <textarea class="input-line" style="min-height: 80px; border: 2px dashed #667eea; border-radius: 8px; padding: 10px;"></textarea>
+            </div>
+
+            <div class="reflection-card">
+                <h3 style="color: #667eea; margin-bottom: 10px;">משהו שעדיין קשה לי או שאני רוצה לשאול:</h3>
+                <textarea class="input-line" style="min-height: 80px; border: 2px dashed #667eea; border-radius: 8px; padding: 10px;"></textarea>
+            </div>
+
+            <div class="reflection-card">
+                <h3 style="color: #667eea; margin-bottom: 15px; text-align: center;">איך אני מרגיש/ה עם הזוויות? ?</h3>
+                <div class="emoji-scale">
+                    <div class="emoji-option">
+                        <span class="emoji">??</span>
+                        <label>קשה לי<br/>צריך/ה עזרה</label>
+                    </div>
+                    <div class="emoji-option">
+                        <span class="emoji">??</span>
+                        <label>מבין/ה חלק<br/>רוצה לתרגל עוד</label>
+                    </div>
+                    <div class="emoji-option">
+                        <span class="emoji">??</span>
+                        <label>מבין/ה טוב!</label>
+                    </div>
+                    <div class="emoji-option">
+                        <span class="emoji">??</span>
+                        <label>מרגיש/ה בטוח/ה<br/>אני מומחה/ית!</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- סיום -->
+        <div class="footer">
+            <h2>?? כל הכבוד! סיימת את המשימה!</h2>
+            <div class="signature-line">
+                <div class="signature-field">
+                    <label>חתימת המורה:</label>
+                    <div class="line"></div>
+                </div>
+                <div class="signature-field">
+                    <label>תאריך:</label>
+                    <div class="line"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
